@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrueDeal — GenLayer Intelligent Escrow & AI Arbitration</title>
+  <meta name="description" content="TrueDeal is a trustless, AI-powered marketplace escrow. GenLayer smart contracts read the web and call LLMs to resolve buyer-seller physical item disputes on-chain.">
+  
+  <!-- Modern premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome for clean status icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="/src/styles.css">
+</head>
+<body>
+  
+  <!-- Premium Glowing Header -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+        <div class="logo-text">
+          <h1>TrueDeal</h1>
+          <span class="subtitle">AI Intelligent Escrow</span>
+        </div>
+      </div>
+      
+      <!-- Sticky Settings Indicator -->
+      <div class="status-indicator">
+        <span class="network-badge"><i class="fa-solid fa-circle"></i> GenLayer StudioNet</span>
+        <button id="toggle-settings-btn" class="settings-trigger-btn" aria-label="Open Settings">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contract Settings Drawer (Hidden by default, toggleable) -->
+  <div id="settings-drawer" class="settings-drawer hidden">
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <h3><i class="fa-solid fa-sliders"></i> Contract Configuration</h3>
+        <button id="close-settings-btn" class="close-btn">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="form-group">
+          <label for="contract-address-input">Intelligent Contract Address</label>
+          <input type="text" id="contract-address-input" placeholder="0x..." class="form-input text-mono">
+          <p class="input-help">Deploy your contract in GenLayer Studio, then paste the 0x address here.</p>
+        </div>
+        <div class="drawer-actions">
+          <button id="save-settings-btn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="app-container">
+    
+    <!-- Hero Banner / Quick State Summary -->
+    <section class="hero-banner">
+      <div class="hero-text">
+        <h2>Trustless Marketplace Escrow with On-Chain AI Arbitration</h2>
+        <p> escrow secured by GenLayer contracts. Disagreements are subjectively resolved by consensus LLMs analyzing original listings and physical evidence photos.</p>
+      </div>
+      <div class="quick-stats">
+        <div class="stat-card">
+          <span class="stat-label">Total Escrows</span>
+          <span id="stat-total-deals" class="stat-value">--</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">SDK Account</span>
+          <span id="stat-wallet-address" class="stat-value text-mono">--</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="app-nav" aria-label="Main Navigation">
+      <ul class="nav-tabs">
+        <li>
+          <button id="tab-dashboard" class="nav-tab active" data-tab="section-dashboard">
+            <i class="fa-solid fa-magnifying-glass"></i> Escrow Lookup
+          </button>
+        </li>
+        <li>
+          <button id="tab-sell" class="nav-tab" data-tab="section-sell">
+            <i class="fa-solid fa-store"></i> Seller Hub
+          </button>
+        </li>
+        <li>
+          <button id="tab-buy" class="nav-tab" data-tab="section-buy">
+            <i class="fa-solid fa-cart-shopping"></i> Buyer Portal
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Main Content Sections -->
+    <div class="sections-container">
+
+      <!-- ==================== SECTION: DASHBOARD / LOOKUP ==================== -->
+      <section id="section-dashboard" class="tab-content active">
+        <div class="search-bar-card">
+          <form id="deal-lookup-form" class="lookup-form">
+            <div class="lookup-input-wrapper">
+              <i class="fa-solid fa-search input-icon"></i>
+              <input type="number" id="lookup-deal-id" placeholder="Enter Deal ID (e.g. 0, 1, 2...)" min="0" required class="form-input">
+            </div>
+            <button type="submit" id="lookup-submit-btn" class="btn btn-accent">
+              <i class="fa-solid fa-circle-arrow-right"></i> Query State
+            </button>
+          </form>
+        </div>
+
+        <!-- Deal State Display Card (Hidden initially) -->
+        <article id="deal-result-container" class="deal-card hidden">
+          <div class="deal-card-header">
+            <div class="deal-title-area">
+              <h3>Deal ID: <span id="deal-display-id" class="text-mono">#0</span></h3>
+              <span id="deal-status-badge" class="status-chip status-created">CREATED</span>
+            </div>
+            <div class="deal-amount-area">
+              <span class="amount-label">Escrow Value</span>
+              <span id="deal-display-amount" class="amount-value">0.00 GEN</span>
+            </div>
+          </div>
+
+          <div class="deal-card-body">
+            
+            <div class="deal-info-grid">
+              
+              <!-- Roles & Addresses -->
+              <div class="info-block roles-block">
+                <h4><i class="fa-solid fa-users"></i> Parties involved</h4>
+                <div class="address-row">
+                  <span class="role-lbl seller-lbl">Seller:</span>
+                  <span id="deal-display-seller" class="address-val text-mono">--</span>
+                </div>
+                <div class="address-row">
+                  <span class="role-lbl buyer-lbl">Buyer:</span>
+                  <span id="deal-display-buyer" class="address-val text-mono">--</span>
+                </div>
+              </div>
+
+              <!-- Product Details -->
+              <div class="info-block details-block">
+                <h4><i class="fa-solid fa-circle-info"></i> Listing Description</h4>
+                <p id="deal-display-description" class="description-text">No description provided.</p>
+              </div>
+
+            </div>
+
+            <!-- Image Comparison (Conditional based on URLs) -->
+            <div id="image-comparison-block" class="image-comparison-block">
+              <div class="image-column">
+                <h5><i class="fa-solid fa-globe"></i> 1. Original Listing URL</h5>
+                <a id="deal-display-listing-link" href="#" target="_blank" class="url-link">--</a>
+                <div class="image-preview-container">
+                  <div class="image-placeholder"><i class="fa-regular fa-image"></i> Listing Screenshot</div>
+                  <img id="deal-display-listing-img" src="" alt="Original listing screenshot" class="img-preview hidden">
+                </div>
+              </div>
+              <div class="image-column" id="evidence-image-column">
+                <h5><i class="fa-solid fa-camera"></i> 2. Buyer Evidence Photo</h5>
+                <a id="deal-display-evidence-link" href="#" target="_blank" class="url-link">--</a>
+                <div class="image-preview-container">
+                  <div class="image-placeholder"><i class="fa-regular fa-image"></i> Buyer Evidence Photo</div>
+                  <img id="deal-display-evidence-img" src="" alt="Buyer received item evidence" class="img-preview hidden">
+                </div>
+              </div>
+            </div>
+
+            <!-- Dispute & Arbitration Verdict Panel (Visible only when RESOLVED) -->
+            <div id="verdict-block" class="verdict-block hidden">
+              <div class="verdict-card">
+                <div class="verdict-card-header">
+                  <h4><i class="fa-solid fa-robot"></i> On-Chain AI Arbitration Verdict</h4>
+                  <div class="verdict-badge-wrapper">
+                    <span id="verdict-as-described-badge" class="verdict-chip text-green"><i class="fa-solid fa-check"></i> As Described</span>
+                  </div>
+                </div>
+                <div class="verdict-card-body">
+                  <div class="refund-progress-wrapper">
+                    <div class="progress-labels">
+                      <span>Seller Share: <span id="verdict-seller-share">100%</span></span>
+                      <span>Refund to Buyer: <span id="verdict-buyer-refund">0%</span></span>
+                    </div>
+                    <div class="progress-bar-bg">
+                      <div id="verdict-refund-bar" class="progress-bar-fill" style="width: 0%"></div>
+                    </div>
+                  </div>
+                  <div class="verdict-reasoning">
+                    <h5>Arbitrator Reasoning:</h5>
+                    <p id="verdict-display-reasoning">Arbitration decision is pending or unavailable.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Contextual Quick Action Buttons inside Lookup -->
+            <div id="deal-action-panel" class="deal-action-panel hidden">
+              <div class="panel-header">
+                <h5><i class="fa-solid fa-bolt"></i> Contract Action Panel</h5>
+              </div>
+              <div class="panel-body">
+                <!-- Create dynamic action buttons depending on deal state -->
+                <div id="deal-actions-wrapper" class="actions-flex">
+                  <!-- JS injected buttons will appear here -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== SECTION: SELLER HUB ==================== -->
+      <section id="section-sell" class="tab-content">
+        <div class="card form-card">
+          <div class="card-header">
+            <h3><i class="fa-solid fa-tag"></i> Create New Escrow Listing</h3>
+            <p>Publish an item listing with a description and listing URL. Buyers will fund this escrow via the Deal ID.</p>
+          </div>
+          <form id="create-listing-form" class="card-body">
+            <div class="form-group">
+              <label for="listing-desc">Item Description & Condition Details</label>
+              <textarea id="listing-desc" rows="4" required placeholder="E.g., Brand new Sony WH-1000XM5 headphones, factory sealed in box, black color. Perfect physical condition, untouched packaging." class="form-input"></textarea>
+            </div>
+            <div class="form-group">
+              <label for="listing-url">Listing URL (Shop/E-commerce URL)</label>
+              <input type="url" id="listing-url" required placeholder="https://store.example.com/products/headphones-sony" class="form-input">
+              <p class="input-help">The AI arbitrator will screenshot this URL to verify listing details, condition, and image.</p>
+            </div>
+            <button type="submit" id="create-listing-btn" class="btn btn-primary btn-block">
+              <i class="fa-solid fa-plus-circle"></i> Create Listing
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ==================== SECTION: BUYER PORTAL ==================== -->
+      <section id="section-buy" class="tab-content">
+        <div class="buy-hub-grid">
+          
+          <!-- Fund Escrow Card -->
+          <div class="card form-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-money-bill-wave"></i> Fund Escrow</h3>
+              <p>Locate a seller's created deal listing and deposit the required GEN tokens to secure the deal.</p>
+            </div>
+            <form id="fund-deal-form" class="card-body">
+              <div class="form-group">
+                <label for="fund-deal-id">Deal ID</label>
+                <input type="number" id="fund-deal-id" required min="0" placeholder="E.g., 0" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="fund-amount">Funding Amount (in GEN)</label>
+                <div class="input-suffix-wrapper">
+                  <input type="number" id="fund-amount" step="any" required min="0.000000000000000001" placeholder="E.g., 10" class="form-input">
+                  <span class="input-suffix">GEN</span>
+                </div>
+              </div>
+              <button type="submit" id="fund-deal-btn" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-vault"></i> Deposit & Lock Funds
+              </button>
+            </form>
+          </div>
+
+          <!-- Dispute Actions Card -->
+          <div class="card form-card">
+            <div class="card-header">
+              <h3><i class="fa-solid fa-triangle-exclamation"></i> Buyer Incident / Dispute</h3>
+              <p>Received an item that does not match? Open an on-chain dispute by uploading evidence.</p>
+            </div>
+            <form id="dispute-deal-form" class="card-body">
+              <div class="form-group">
+                <label for="dispute-deal-id">Deal ID</label>
+                <input type="number" id="dispute-deal-id" required min="0" placeholder="E.g., 1" class="form-input">
+              </div>
+              <div class="form-group">
+                <label for="dispute-url">Evidence Image URL (Photo of received item)</label>
+                <input type="url" id="dispute-url" required placeholder="https://imgur.com/my-received-broken-item.jpg" class="form-input">
+                <p class="input-help">The AI arbitrator will screenshot this URL to review the condition of the actual physical item received.</p>
+              </div>
+              <button type="submit" id="dispute-deal-btn" class="btn btn-danger btn-block">
+                <i class="fa-solid fa-gavel"></i> File Dispute
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Global Transaction & Action Overlay Loading Screen -->
+  <div id="global-loader" class="loader-overlay hidden">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <h3 id="loader-title">Processing On-Chain Transaction</h3>
+      <p id="loader-message">Waiting for transaction inclusion and consensus finalization...</p>
+      <div id="loader-consensus-badge" class="consensus-badge hidden">
+        <span class="glow-dot"></span>
+        <span id="loader-consensus-text">AI Jury Reaching Consensus...</span>
+      </div>
+      <div class="tx-details hidden" id="loader-tx-details">
+        <span class="tx-hash-label">Tx Hash:</span>
+        <span id="loader-tx-hash" class="tx-hash text-mono">--</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Notification Banner -->
+  <div id="toast" class="toast hidden">
+    <div class="toast-content">
+      <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+      <span id="toast-text">Action successful!</span>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="footer-container">
+      <p>&copy; 2026 TrueDeal Market. Powered by <strong>GenLayer AI-Native Intelligent Contracts</strong>.</p>
+      <div class="footer-links">
+        <a href="https://studio.genlayer.com/run-debug" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> GenLayer Studio</a>
+        <a href="https://docs.genlayer.com" target="_blank"><i class="fa-solid fa-book"></i> Documentation</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Entry Script -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
